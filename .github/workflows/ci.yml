@@ -1,0 +1,44 @@
+name: CI and DevSecOps
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest -v
+
+      - name: SAST security scan (bandit)
+        run: bandit -r app -ll
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: pip-audit -r requirements.txt
+
+      - name: Check Dockerfile rules (pinned base image & non-root user)
+        run: |
+          if grep -Eq '^FROM .*:latest' Dockerfile; then
+            echo "ERROR: Dockerfile must use a pinned base image, not :latest"
+            exit 1
+          fi
+          if ! grep -Eq '^USER ' Dockerfile; then
+            echo "ERROR: Dockerfile must switch to a non-root USER"
+            exit 1
+          fi
+          echo "Dockerfile rules passed."

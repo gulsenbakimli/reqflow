@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReqFlow — Let's track!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            picnic: {
+              green: '#56AA3E',
+              lime: '#9BD266',
+              blush: '#FCE4EE',
+              petal: '#F6AFC6',
+              pink: '#FF76A4',
+              ink: '#1E291A',
+              muted: '#4A5A44',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --picnic-green: #56AA3E;
+      --picnic-lime: #9BD266;
+      --picnic-blush: #FCE4EE;
+      --picnic-petal: #F6AFC6;
+      --picnic-pink: #FF76A4;
+      --picnic-ink: #1E291A;
+      --picnic-muted: #4A5A44;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--picnic-blush);
+      color: var(--picnic-ink);
+      overflow-x: hidden;
+    }
+
+    /* Smooth subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(246, 175, 198, 0.85);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--picnic-pink);
+    }
+
+    /* Brand underline */
+    .brand-underline {
+      border-bottom: 2.5px solid var(--picnic-pink);
+      padding-bottom: 2px;
+      display: inline-block;
+    }
+
+    /* Soft card styling */
+    .picnic-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(246, 175, 198, 0.65);
+      box-shadow: 0 8px 26px -8px rgba(30, 41, 26, 0.08), 0 1px 3px rgba(30, 41, 26, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .picnic-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--picnic-pink);
+      box-shadow: 0 12px 28px -8px rgba(255, 118, 164, 0.24), 0 2px 6px rgba(30, 41, 26, 0.05);
+    }
+
+    /* AI Support card */
+    .ai-support-card {
+      background-color: rgba(252, 228, 238, 0.72);
+      border: 1.5px dashed var(--picnic-pink);
+    }
+
+    /* Sleek Sliding Toggle Switch */
+    .toggle-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: var(--picnic-petal);
+      position: relative;
+      transition: background-color 0.3s ease;
+      cursor: pointer;
+    }
+    .toggle-track.active {
+      background-color: var(--picnic-pink);
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 2px 6px rgba(30, 41, 26, 0.2);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Single-line sliding role selector */
+    .role-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--picnic-blush);
+      border: 1px solid var(--picnic-petal);
+      border-radius: 14px;
+      padding: 3px;
+    }
+    .role-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      bottom: 3px;
+      width: calc((100% - 6px) / 3);
+      background-color: var(--picnic-green);
+      border-radius: 11px;
+      box-shadow: 0 4px 12px -3px rgba(86, 170, 62, 0.45);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+    .role-option {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--picnic-ink);
+      transition: color 0.28s ease;
+      cursor: pointer;
+    }
+    .role-option.active {
+      color: #FFFFFF;
+    }
+
+    /* Smooth Nav Item */
+    .nav-item {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .nav-item.active {
+      background-color: var(--picnic-blush);
+      color: var(--picnic-green);
+      font-weight: 800;
+    }
+
+    /* Smooth Pass / Fail step buttons */
+    .step-btn {
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.18s ease;
+    }
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Drawer & backdrop transitions */
+    .drawer-backdrop {
+      transition: opacity 0.28s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth view entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.28s ease-out both;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#F6AFC6] selection:text-[#1E291A]">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-[#1E291A] text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#9BD266]"></span>
+      <span id="toast-msg">Updated</span>
+    </div>
+  </div>
+
+  <!-- Top Header: Menu Toggle Icon on FAR LEFT, directly BEFORE App Name -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#F6AFC6]/65 px-4 sm:px-6 py-3 flex items-center gap-3.5 shadow-sm">
+    <button
+      onclick="toggleSidebar()"
+      class="w-10 h-10 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6]/70 text-[#1E291A] flex items-center justify-center transition-colors shrink-0"
+      aria-label="Toggle menu">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+    <div class="cursor-pointer leading-tight" onclick="switchTab('overview')">
+      <h1 class="brand-underline text-xl font-extrabold tracking-tight text-[#1E291A] leading-none">
+        ReqFlow
+      </h1>
+      <p class="text-[11px] font-medium text-[#4A5A44] mt-1 tracking-wide">Let's track!</p>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="lg:hidden fixed inset-0 z-40 bg-[#1E291A]/25 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <!-- App Shell: Left Vertical Sidebar + Main Workspace -->
+  <div class="min-h-[calc(100vh-69px)] flex relative">
+    <!-- Left Vertical Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-[69px] left-0 z-50 lg:z-20 h-[calc(100vh-69px)] w-[264px] shrink-0 bg-white/95 backdrop-blur-md border-r border-[#F6AFC6]/65 flex flex-col p-5 -translate-x-full lg:translate-x-0 transition-all duration-300 overflow-y-auto">
+      <!-- Role Selection FIRST in a SINGLE horizontal line -->
+      <div class="mb-6">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#4A5A44] px-1 mb-2">Role</div>
+        <div class="role-segmented" role="radiogroup" aria-label="Role selection">
+          <div id="role-slider" class="role-slider"></div>
+          <button onclick="setRole('Manager')" id="role-btn-Manager" class="role-option">Manager</button>
+          <button onclick="setRole('BA')" id="role-btn-BA" class="role-option">BA</button>
+          <button onclick="setRole('QA')" id="role-btn-QA" class="role-option">QA</button>
+        </div>
+      </div>
+
+      <!-- Vertical Navigation Items (History LAST) -->
+      <nav class="space-y-1.5" aria-label="Main navigation">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          Overview
+        </button>
+        <button data-tab="epics" onclick="switchTab('epics')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          Projects & Epics
+        </button>
+        <button data-tab="requirements" onclick="switchTab('requirements')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          Requirements
+        </button>
+        <button data-tab="sprints" onclick="switchTab('sprints')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          Sprints
+        </button>
+        <button data-tab="tests" onclick="switchTab('tests')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          Test Cases
+        </button>
+        <div class="my-2 border-t border-[#F6AFC6]/45"></div>
+        <button data-tab="history" onclick="switchTab('history')" class="nav-item w-full text-left px-4 py-2.5 rounded-2xl text-sm font-semibold text-[#1E291A] hover:bg-[#FCE4EE]/80">
+          History
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 lg:py-8 pb-16">
+      <div class="max-w-6xl mx-auto" id="view-container"></div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Drawer Backdrop -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="drawer-backdrop fixed inset-0 z-40 bg-[#1E291A]/25 backdrop-blur-[2px] opacity-0 pointer-events-none"></div>
+
+  <!-- Selected Requirement Slide-Over Drawer -->
+  <aside id="drawer-panel" class="drawer-panel fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#FCE4EE] border-l border-[#F6AFC6] shadow-2xl translate-x-full flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 bg-white border-b border-[#F6AFC6]/65 flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span id="drawer-req-id" class="text-xs font-extrabold tracking-wide text-[#4A5A44]"></span>
+          <span id="drawer-epic-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCE4EE] text-[#1E291A]"></span>
+          <span id="drawer-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <h2 id="drawer-title" class="text-lg font-extrabold text-[#1E291A] leading-snug"></h2>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-full bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A] flex items-center justify-center transition-colors shrink-0" aria-label="Close drawer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto px-6 py-5 space-y-5"></div>
+
+    <!-- Drawer Footer -->
+    <div id="drawer-footer" class="px-6 py-3.5 bg-white border-t border-[#F6AFC6]/65 flex items-center justify-between gap-3">
+      <div id="drawer-delete-slot" class="flex items-center gap-2"></div>
+      <button onclick="closeDrawer()" class="px-5 py-2 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-xs font-bold transition-colors">
+        Done
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    // ---------------------------------------------------------
+    // Role-Based Permission Helpers
+    // ---------------------------------------------------------
+    function canManageEpics() {
+      return state.role === 'Manager';
+    }
+    function canManageSprints() {
+      return state.role === 'Manager';
+    }
+    function canEditRequirements() {
+      return state.role === 'Manager' || state.role === 'BA';
+    }
+    function canDeleteRequirements() {
+      return state.role === 'Manager' || state.role === 'BA';
+    }
+    function canUndoDeletions() {
+      return state.role === 'Manager';
+    }
+    function canRunTests() {
+      return state.role === 'QA';
+    }
+    function canUploadEvidence() {
+      return state.role === 'QA';
+    }
+
+    // ---------------------------------------------------------
+    // Application State & Initial Timestamped History
+    // ---------------------------------------------------------
+    const state = {
+      activeTab: 'overview',
+      role: 'QA',
+      sidebarOpenDesktop: true,
+      selectedReqId: null,
+      confirmDeleteReqId: null,
+      aiSupportEnabled: false,
+      aiSummaryAccepted: false,
+      aiDrawerSuggestionFor: null,
+      aiTestsPageSuggestion: false,
+      reqFilterStatus: 'All',
+      reqSearch: '',
+      history: [
+        { id: 'h-3', time: '04:18 AM', role: 'QA', action: 'Marked step in TC-2 (R-2) as Fail', category: 'fail' },
+        { id: 'h-2', time: '04:12 AM', role: 'QA', action: 'Attached checkout-timeout.png to R-2', category: 'info' },
+        { id: 'h-1', time: '04:05 AM', role: 'BA', action: 'Updated R-3 and R-4 in Sprint 4', category: 'pass' },
+      ],
+      epics: [
+        { id: 'EP-1', project: 'ShopWave Web', title: 'Authentication & Access', priority: 'High', archived: false, color: '#56AA3E' },
+        { id: 'EP-2', project: 'ShopWave Web', title: 'Checkout & Payments', priority: 'High', archived: false, color: '#FF76A4' },
+        { id: 'EP-3', project: 'ShopWave Web', title: 'Order Notifications', priority: 'Medium', archived: false, color: '#9BD266' },
+        { id: 'EP-4', project: 'ShopWave Web', title: 'Legacy Coupon Engine', priority: 'Low', archived: true, color: '#F6AFC6' },
+      ],
+      requirements: [
+        {
+          id: 'R-1',
+          epicId: 'EP-1',
+          inSprint: true,
+          deleted: false,
+          deletedAt: null,
+          title: 'Login flow & session validation',
+          priority: 'High',
+          proofs: [{ name: 'login-check.png', size: '412 KB' }],
+          testCases: [
+            {
+              id: 'TC-1',
+              title: 'Validate active session handling',
+              steps: [
+                { id: 's1', text: 'Sign in with valid credentials.', result: 'pass' },
+                { id: 's2', text: 'Refresh the workspace and confirm session persists.', result: 'pass' },
+                { id: 's3', text: 'Sign out and verify protected route redirects cleanly.', result: 'pass' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'R-2',
+          epicId: 'EP-2',
+          inSprint: true,
+          deleted: false,
+          deletedAt: null,
+          title: 'One-click card payment confirmation',
+          priority: 'High',
+          proofs: [{ name: 'checkout-timeout.png', size: '820 KB' }],
+          testCases: [
+            {
+              id: 'TC-2',
+              title: 'Submit valid card and prevent double-charge',
+              steps: [
+                { id: 's1', text: 'Add items to cart and navigate to checkout.', result: 'pass' },
+                { id: 's2', text: 'Double-click the payment button on a slow connection.', result: 'fail' },
+                { id: 's3', text: 'Confirm only one order record is created.', result: 'untested' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'R-3',
+          epicId: 'EP-2',
+          inSprint: true,
+          deleted: false,
+          deletedAt: null,
+          title: 'Evidence attachment validation limits',
+          priority: 'Medium',
+          proofs: [],
+          testCases: [
+            {
+              id: 'TC-3',
+              title: 'Check file size limit rejection message',
+              steps: [
+                { id: 's1', text: 'Attach a valid screenshot below the configured limit.', result: 'pass' },
+                { id: 's2', text: 'Attempt to attach an oversized file and verify inline warning.', result: 'untested' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'R-4',
+          epicId: 'EP-3',
+          inSprint: true,
+          deleted: false,
+          deletedAt: null,
+          title: 'Order confirmation email template',
+          priority: 'Medium',
+          proofs: [],
+          testCases: [
+            {
+              id: 'TC-4',
+              title: 'Verify receipt email rendering on mobile',
+              steps: [
+                { id: 's1', text: 'Complete a test checkout order.', result: 'untested' },
+                { id: 's2', text: 'Open the email on a narrow viewport and confirm readability.', result: 'untested' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'R-5',
+          epicId: 'EP-1',
+          inSprint: true,
+          deleted: false,
+          deletedAt: null,
+          title: 'Container health readiness endpoint',
+          priority: 'High',
+          proofs: [],
+          testCases: [
+            {
+              id: 'TC-5',
+              title: 'Check /health response payload',
+              steps: [
+                { id: 's1', text: 'Send GET request to the /health endpoint.', result: 'pass' },
+                { id: 's2', text: 'Verify status code 200 and healthy database response.', result: 'pass' },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    // ---------------------------------------------------------
+    // Live Action History Logger & Active Requirement Helper
+    // ---------------------------------------------------------
+    function getActiveRequirements() {
+      return state.requirements.filter(r => !r.deleted);
+    }
+
+    function logHistory(action, category = 'info', extra = {}) {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.history.unshift({
+        id: `h-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        time,
+        role: state.role,
+        action,
+        category,
+        ...extra,
+      });
+    }
+
+    // ---------------------------------------------------------
+    // Live Derived Status Calculation
+    // ---------------------------------------------------------
+    function getTestCaseStatus(tc) {
+      if (!tc.steps || tc.steps.length === 0) return 'untested';
+      if (tc.steps.some(s => s.result === 'fail')) return 'fail';
+      if (tc.steps.every(s => s.result === 'pass')) return 'pass';
+      return 'untested';
+    }
+
+    function getRequirementStatus(req) {
+      if (!req.testCases || req.testCases.length === 0) return 'waiting';
+      const statuses = req.testCases.map(getTestCaseStatus);
+      if (statuses.some(s => s === 'fail')) return 'failed';
+      if (statuses.every(s => s === 'pass')) return 'verified';
+      return 'waiting';
+    }
+
+    function statusBadgeClasses(status) {
+      if (status === 'verified' || status === 'pass') {
+        return {
+          bg: 'bg-[#9BD266]/30',
+          text: 'text-[#1E291A]',
+          dot: 'bg-[#56AA3E]',
+          label: status === 'pass' ? 'Pass' : 'Verified',
+        };
+      }
+      if (status === 'failed' || status === 'fail') {
+        return {
+          bg: 'bg-[#FF76A4]/25',
+          text: 'text-[#1E291A]',
+          dot: 'bg-[#FF76A4]',
+          label: status === 'fail' ? 'Fail' : 'Failed',
+        };
+      }
+      return {
+        bg: 'bg-[#FAF3E0] border border-[#E6DAC0]',
+        text: 'text-[#1E291A]',
+        dot: 'bg-[#E2C892]',
+        label: status === 'untested' ? 'Untested' : 'Waiting for tests',
+      };
+    }
+
+    function getEpicById(id) {
+      return state.epics.find(e => e.id === id) || { title: 'Unassigned', color: '#9BD266', priority: 'Low' };
+    }
+
+    // ---------------------------------------------------------
+    // UI Feedback & Navigation Helpers
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, dotColor = '#9BD266') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-dot').style.backgroundColor = dotColor;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (window.innerWidth < 1024) {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        if (isClosed) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('opacity-0', 'pointer-events-none');
+        }
+      } else {
+        state.sidebarOpenDesktop = !state.sidebarOpenDesktop;
+        if (state.sidebarOpenDesktop) {
+          sidebar.classList.remove('lg:hidden', '-translate-x-full');
+          sidebar.classList.add('lg:translate-x-0');
+        } else {
+          sidebar.classList.add('lg:hidden');
+        }
+      }
+    }
+
+    function setRole(role, shouldLog = true) {
+      const changed = state.role !== role;
+      state.role = role;
+      const roles = ['Manager', 'BA', 'QA'];
+      const idx = roles.indexOf(role);
+      const slider = document.getElementById('role-slider');
+      if (slider) {
+        slider.style.transform = `translateX(${idx * 100}%)`;
+      }
+      roles.forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (btn) btn.classList.toggle('active', r === role);
+      });
+      if (shouldLog && changed) {
+        logHistory(`Switched active role to ${role}`, 'info');
+      }
+      render();
+      if (state.selectedReqId) renderDrawer();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+      render();
+    }
+
+    // ---------------------------------------------------------
+    // Render Router
+    // ---------------------------------------------------------
+    function render() {
+      const container = document.getElementById('view-container');
+      if (state.activeTab === 'overview') container.innerHTML = renderOverview();
+      else if (state.activeTab === 'epics') container.innerHTML = renderEpics();
+      else if (state.activeTab === 'requirements') container.innerHTML = renderRequirements();
+      else if (state.activeTab === 'sprints') container.innerHTML = renderSprints();
+      else if (state.activeTab === 'tests') container.innerHTML = renderTests();
+      else if (state.activeTab === 'history') container.innerHTML = renderHistory();
+    }
+
+    // Shared Active Sprint Summary Block (used in Overview & Sprints)
+    function renderActiveSprintCard() {
+      const sprintReqs = getActiveRequirements().filter(r => r.inSprint);
+      const verifiedCount = sprintReqs.filter(r => getRequirementStatus(r) === 'verified').length;
+      const failedCount = sprintReqs.filter(r => getRequirementStatus(r) === 'failed').length;
+      const waitingCount = sprintReqs.filter(r => getRequirementStatus(r) === 'waiting').length;
+      const total = sprintReqs.length || 1;
+
+      const vPct = Math.round((verifiedCount / total) * 100);
+      const fPct = Math.round((failedCount / total) * 100);
+      const wPct = Math.max(0, 100 - vPct - fPct);
+
+      return `
+        <div class="picnic-card rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+              <div>
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#9BD266]/35 text-[#1E291A]">Active Sprint</span>
+                  <span class="text-xs font-medium text-[#4A5A44]">Dec 12 – Dec 26</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#1E291A] tracking-tight">Sprint 4: Checkout & Auth</h2>
+              </div>
+
+              <!-- AI Support Toggle Switch (no enable/disable text) -->
+              <div class="flex items-center gap-2.5 bg-[#FCE4EE] border border-[#F6AFC6] px-3.5 py-2 rounded-full">
+                <span class="text-xs font-bold text-[#1E291A]">AI Support</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked="${state.aiSupportEnabled}"
+                  aria-label="AI Support"
+                  onclick="toggleAiSupport()"
+                  class="toggle-track ${state.aiSupportEnabled ? 'active' : ''}">
+                  <span class="toggle-thumb"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Multi-Segment Progress Bar -->
+            <div class="mb-5">
+              <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                <span class="text-[#4A5A44]">Sprint progress</span>
+                <span class="text-[#56AA3E] font-extrabold">${vPct}% Verified</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-[#FAF3E0] overflow-hidden flex">
+                <div class="h-full bg-[#56AA3E] transition-all duration-500" style="width:${vPct}%"></div>
+                <div class="h-full bg-[#FF76A4] transition-all duration-500" style="width:${fPct}%"></div>
+                <div class="h-full bg-[#E2C892] transition-all duration-500" style="width:${wPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Live KPI Summary Pills -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-[#9BD266]/25 border border-[#9BD266]/60 p-3.5">
+                <div class="text-[11px] font-bold text-[#4A5A44] mb-0.5">Verified</div>
+                <div class="text-2xl font-extrabold text-[#1E291A]">${verifiedCount}</div>
+              </div>
+              <div class="rounded-2xl bg-[#FF76A4]/20 border border-[#FF76A4]/60 p-3.5">
+                <div class="text-[11px] font-bold text-[#1E291A] mb-0.5">Failed</div>
+                <div class="text-2xl font-extrabold text-[#1E291A]">${failedCount}</div>
+              </div>
+              <div class="rounded-2xl bg-[#FAF3E0] border border-[#E6DAC0] p-3.5">
+                <div class="text-[11px] font-bold text-[#4A5A44] mb-0.5">Waiting for tests</div>
+                <div class="text-2xl font-extrabold text-[#1E291A]">${waitingCount}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Revealed AI Support Summary Card -->
+          ${state.aiSupportEnabled ? `
+            <div class="mt-5 ai-support-card rounded-2xl p-4 fade-up">
+              <h3 class="text-xs font-extrabold text-[#1E291A] mb-1.5">
+                AI is here to help! Here is a summary draft
+              </h3>
+              <p class="text-xs text-[#1E291A]/85 leading-relaxed mb-3">
+                Sprint 4 currently shows <strong>${verifiedCount} verified</strong>, <strong>${failedCount} failed</strong>, and <strong>${waitingCount} waiting for tests</strong> requirements.
+                ${failedCount > 0
+                  ? 'Attention is needed on R-2 (TC-2) where duplicate payment protection failed during testing.'
+                  : 'All executed checks are passing smoothly with no active blockers.'}
+              </p>
+              ${!state.aiSummaryAccepted ? `
+                <div class="flex items-center gap-2">
+                  <button onclick="acceptAiSummary()" class="px-3.5 py-1.5 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-[11px] font-bold transition-colors">
+                    Accept
+                  </button>
+                  <button onclick="dismissAiSummary()" class="px-3.5 py-1.5 rounded-xl bg-white border border-[#FF76A4] text-[#1E291A] hover:bg-[#FCE4EE] text-[11px] font-bold transition-colors">
+                    Dismiss
+                  </button>
+                </div>
+              ` : `
+                <div class="text-[11px] font-bold text-[#56AA3E]">Draft accepted and saved to Sprint 4.</div>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 1. Overview View
+    // ---------------------------------------------------------
+    function renderOverview() {
+      const sprintReqs = getActiveRequirements().filter(r => r.inSprint);
+      const priorityEpics = state.epics.filter(e => !e.archived);
+
+      const columns = [
+        { key: 'waiting', title: 'Waiting for tests', items: sprintReqs.filter(r => getRequirementStatus(r) === 'waiting'), badge: statusBadgeClasses('waiting') },
+        { key: 'failed', title: 'Failed', items: sprintReqs.filter(r => getRequirementStatus(r) === 'failed'), badge: statusBadgeClasses('failed') },
+        { key: 'verified', title: 'Verified', items: sprintReqs.filter(r => getRequirementStatus(r) === 'verified'), badge: statusBadgeClasses('verified') },
+      ];
+
+      return `
+        <div class="space-y-6 fade-up">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-7">
+              ${renderActiveSprintCard()}
+            </div>
+
+            <!-- Priority Epics Card -->
+            <div class="xl:col-span-5 picnic-card rounded-3xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-base font-extrabold text-[#1E291A]">Priority Epics</h2>
+                  <button onclick="switchTab('epics')" class="text-xs font-bold text-[#56AA3E] hover:text-[#1E291A] transition-colors">View all →</button>
+                </div>
+                <div class="space-y-3">
+                  ${priorityEpics.map(epic => {
+                    const eReqs = getActiveRequirements().filter(r => r.epicId === epic.id);
+                    const eVer = eReqs.filter(r => getRequirementStatus(r) === 'verified').length;
+                    const pct = eReqs.length ? Math.round((eVer / eReqs.length) * 100) : 0;
+                    const prioBg = epic.priority === 'High' ? 'bg-[#FF76A4]/25 text-[#1E291A]' : 'bg-[#9BD266]/35 text-[#1E291A]';
+                    return `
+                      <div class="p-3.5 rounded-2xl bg-[#FCE4EE]/55 border border-[#F6AFC6]/55">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${epic.color}"></span>
+                            <span class="text-sm font-bold text-[#1E291A] truncate">${epic.title}</span>
+                          </div>
+                          <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${prioBg}">${epic.priority}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                          <div class="flex-1 h-2 rounded-full bg-white overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${epic.color}"></div>
+                          </div>
+                          <span class="text-[11px] font-bold text-[#4A5A44] shrink-0">${eVer}/${eReqs.length}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sprint Board -->
+          <div>
+            <h2 class="text-lg font-extrabold text-[#1E291A] tracking-tight mb-3.5">Sprint Board</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${columns.map(col => `
+                <div class="bg-white/75 border border-[#F6AFC6]/65 rounded-3xl p-4 flex flex-col gap-3 min-h-[220px]">
+                  <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full ${col.badge.dot}"></span>
+                      <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E291A]">${col.title}</h3>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCE4EE] text-[#1E291A]">${col.items.length}</span>
+                  </div>
+
+                  ${col.items.length === 0 ? `
+                    <div class="flex-1 rounded-2xl border border-dashed border-[#F6AFC6] flex items-center justify-center p-6 text-center text-xs text-[#4A5A44]">
+                      No items here
+                    </div>
+                  ` : col.items.map(req => {
+                    const totalSteps = req.testCases.reduce((sum, tc) => sum + tc.steps.length, 0);
+                    const passedSteps = req.testCases.reduce((sum, tc) => sum + tc.steps.filter(s => s.result === 'pass').length, 0);
+                    return `
+                      <button onclick="openDrawer('${req.id}')" class="picnic-card picnic-card-hover text-left w-full rounded-2xl p-4 group">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                          <span class="text-[11px] font-extrabold text-[#4A5A44]">${req.id}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE4EE] text-[#1E291A]">${req.priority}</span>
+                        </div>
+                        <div class="text-sm font-bold text-[#1E291A] leading-snug mb-3">${req.title}</div>
+                        <div class="flex items-center justify-between text-[11px] text-[#4A5A44] pt-2.5 border-t border-[#F6AFC6]/45">
+                          <span>${passedSteps}/${totalSteps} steps passed</span>
+                          <span class="font-bold text-[#56AA3E]">Check →</span>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 2. Projects & Epics View
+    // ---------------------------------------------------------
+    function renderEpics() {
+      const allowed = canManageEpics();
+      return `
+        <div class="space-y-5 fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-[#1E291A] tracking-tight">Projects & Epics</h1>
+              <p class="text-xs text-[#4A5A44]">Project: <strong class="text-[#1E291A]">ShopWave Web</strong></p>
+            </div>
+            <button
+              onclick="${allowed ? "logHistory('Opened Create Epic form', 'info'); showToast('Create Epic form ready for backend hookup', '#9BD266')" : "showToast('Only Manager can create epics', '#FF76A4')"}"
+              title="${allowed ? 'Create a new epic' : 'Only Manager can create epics'}"
+              class="px-4 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-1.5 ${allowed ? 'bg-[#56AA3E] hover:bg-[#469131] text-white' : 'bg-[#FCE4EE] text-[#4A5A44] border border-[#F6AFC6] opacity-70 cursor-not-allowed'}">
+              ${allowed ? '+ Create Epic' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Create Epic'}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.epics.map(epic => {
+              const linked = getActiveRequirements().filter(r => r.epicId === epic.id).length;
+              return `
+                <div class="picnic-card rounded-3xl p-5 flex flex-col justify-between ${epic.archived ? 'opacity-65' : ''}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full" style="background:${epic.color}"></span>
+                        <span class="text-xs font-bold text-[#4A5A44]">${epic.id}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full ${epic.priority === 'High' ? 'bg-[#FF76A4]/25 text-[#1E291A]' : 'bg-[#9BD266]/35 text-[#1E291A]'}">${epic.priority}</span>
+                        ${epic.archived ? `<span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCE4EE] text-[#4A5A44]">Archived</span>` : ''}
+                      </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#1E291A] mb-1">${epic.title}</h3>
+                    <p class="text-xs text-[#4A5A44]">${linked} linked requirement${linked === 1 ? '' : 's'}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-[#F6AFC6]/45 flex items-center justify-end">
+                    <button
+                      onclick="toggleArchiveEpic('${epic.id}')"
+                      title="${allowed ? (epic.archived ? 'Restore epic' : 'Archive epic') : 'Only Manager can archive or restore epics'}"
+                      class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${allowed ? 'bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A]' : 'bg-[#FCE4EE]/60 text-[#4A5A44] opacity-60 cursor-not-allowed'}">
+                      ${allowed ? '' : '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>'}
+                      ${epic.archived ? 'Restore' : 'Archive'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleArchiveEpic(id) {
+      if (!canManageEpics()) {
+        showToast('Only Manager can archive or restore epics', '#FF76A4');
+        return;
+      }
+      const epic = state.epics.find(e => e.id === id);
+      if (!epic) return;
+      epic.archived = !epic.archived;
+      logHistory(`${epic.archived ? 'Archived' : 'Restored'} epic ${epic.id}`, 'info');
+      render();
+      showToast(`${epic.id} ${epic.archived ? 'archived' : 'restored'}`, '#9BD266');
+    }
+
+    // ---------------------------------------------------------
+    // 3. Requirements View (NO epic filter, R-x, Status, Check, Delete)
+    // ---------------------------------------------------------
+    function renderRequirements() {
+      const q = state.reqSearch.trim().toLowerCase();
+      const canDel = canDeleteRequirements();
+      const filtered = getActiveRequirements().filter(r => {
+        const s = getRequirementStatus(r);
+        if (state.reqFilterStatus !== 'All' && s !== state.reqFilterStatus) return false;
+        if (q && !r.title.toLowerCase().includes(q) && !r.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-5 fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-[#1E291A] tracking-tight">Requirements</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                placeholder="Search R-x or title..."
+                value="${state.reqSearch}"
+                oninput="state.reqSearch=this.value; render();"
+                class="px-3.5 py-2 rounded-full bg-white border border-[#F6AFC6] text-xs font-medium text-[#1E291A] placeholder:text-[#4A5A44] outline-none focus:border-[#56AA3E]" />
+              <select
+                onchange="state.reqFilterStatus=this.value; render();"
+                class="px-3.5 py-2 rounded-full bg-white border border-[#F6AFC6] text-xs font-bold text-[#1E291A] outline-none focus:border-[#56AA3E]">
+                <option value="All" ${state.reqFilterStatus==='All'?'selected':''}>All Statuses</option>
+                <option value="verified" ${state.reqFilterStatus==='verified'?'selected':''}>Verified</option>
+                <option value="failed" ${state.reqFilterStatus==='failed'?'selected':''}>Failed</option>
+                <option value="waiting" ${state.reqFilterStatus==='waiting'?'selected':''}>Waiting for tests</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="picnic-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#F6AFC6]/65 bg-[#FCE4EE]/75 text-[11px] uppercase tracking-wider text-[#1E291A] font-extrabold">
+                    <th class="py-3.5 px-5">ID</th>
+                    <th class="py-3.5 px-5">Requirement</th>
+                    <th class="py-3.5 px-5">Test Cases</th>
+                    <th class="py-3.5 px-5">Status</th>
+                    <th class="py-3.5 px-5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F6AFC6]/35 text-sm">
+                  ${filtered.map(req => {
+                    const badge = statusBadgeClasses(getRequirementStatus(req));
+                    return `
+                      <tr class="hover:bg-[#FCE4EE]/45 transition-colors">
+                        <td class="py-3.5 px-5 font-extrabold text-xs text-[#4A5A44] whitespace-nowrap">${req.id}</td>
+                        <td class="py-3.5 px-5 font-semibold text-[#1E291A]">${req.title}</td>
+                        <td class="py-3.5 px-5 text-xs font-bold text-[#4A5A44] whitespace-nowrap">${req.testCases.length}</td>
+                        <td class="py-3.5 px-5 whitespace-nowrap">
+                          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${badge.bg} ${badge.text}">
+                            <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>
+                            ${badge.label}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openDrawer('${req.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#9BD266]/40 hover:bg-[#56AA3E] text-[#1E291A] hover:text-white text-xs font-bold transition-colors">
+                              Check
+                            </button>
+                            <button
+                              onclick="requestDeleteRequirement('${req.id}')"
+                              title="${canDel ? 'Delete requirement' : 'Only Manager & BA can delete requirements'}"
+                              class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1 ${canDel ? 'bg-[#FCE4EE] hover:bg-[#FF76A4]/35 text-[#1E291A]' : 'bg-[#FCE4EE]/55 text-[#4A5A44] opacity-55 cursor-not-allowed'}">
+                              ${canDel
+                                ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>'
+                                : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 4. Sprints View
+    // ---------------------------------------------------------
+    function renderSprints() {
+      const canManage = canManageSprints();
+      return `
+        <div class="space-y-6 fade-up">
+          ${renderActiveSprintCard()}
+
+          <div>
+            <h2 class="text-lg font-extrabold text-[#1E291A] tracking-tight mb-3">Sprint 4 Requirements</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${getActiveRequirements().map(req => {
+                const badge = statusBadgeClasses(getRequirementStatus(req));
+                return `
+                  <div class="picnic-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-extrabold text-[#4A5A44]">${req.id}</span>
+                        <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full ${badge.bg} ${badge.text}">${badge.label}</span>
+                      </div>
+                      <div class="text-sm font-bold text-[#1E291A] truncate">${req.title}</div>
+                    </div>
+                    <button
+                      onclick="toggleSprintMembership('${req.id}')"
+                      title="${canManage ? (req.inSprint ? 'Remove from sprint' : 'Add to sprint') : 'Only Manager can add or remove sprint requirements'}"
+                      class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${!canManage ? 'bg-[#FCE4EE]/60 text-[#4A5A44] opacity-60 cursor-not-allowed' : req.inSprint ? 'bg-[#FCE4EE] text-[#1E291A] hover:bg-[#FF76A4]/40' : 'bg-[#56AA3E] text-white hover:bg-[#469131]'}">
+                      ${canManage ? '' : '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>'}
+                      ${req.inSprint ? 'Remove' : 'Add'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSprintMembership(reqId) {
+      if (!canManageSprints()) {
+        showToast('Only Manager can add or remove sprint requirements', '#FF76A4');
+        return;
+      }
+      const req = state.requirements.find(r => r.id === reqId);
+      if (!req) return;
+      req.inSprint = !req.inSprint;
+      logHistory(`${req.inSprint ? 'Added' : 'Removed'} ${req.id} ${req.inSprint ? 'to' : 'from'} Sprint 4`, 'info');
+      render();
+      showToast(`${req.id} ${req.inSprint ? 'added to' : 'removed from'} Sprint 4`, '#9BD266');
+    }
+
+    // ---------------------------------------------------------
+    // 5. Test Cases View
+    // ---------------------------------------------------------
+    function renderTests() {
+      return `
+        <div class="space-y-6 fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-[#1E291A] tracking-tight">Test Cases</h1>
+          </div>
+
+          <!-- AI Test Case Suggestion Card -->
+          <div class="ai-support-card rounded-3xl p-5">
+            <p class="text-xs font-semibold text-[#1E291A] leading-relaxed mb-3">
+              Do you need help with test cases? AI can come up with test cases, it is up to you to accept or dismiss
+            </p>
+            <button onclick="state.aiTestsPageSuggestion=true; render();" class="px-4 py-2 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-xs font-bold transition-colors">
+              Suggest Test Case
+            </button>
+            ${state.aiTestsPageSuggestion ? `
+              <div class="mt-4 bg-white border border-[#FF76A4] rounded-2xl p-4 fade-up">
+                <div class="text-xs font-extrabold text-[#1E291A] mb-1">AI Draft for R-2: Handle expired card gracefully</div>
+                <p class="text-xs text-[#4A5A44] mb-3">Submit an expired card date and confirm an inline message appears without clearing other fields.</p>
+                <div class="flex items-center gap-2">
+                  <button onclick="addSuggestedTestCase('R-2'); state.aiTestsPageSuggestion=false; render();" class="px-3.5 py-1.5 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-[11px] font-bold transition-colors">Accept</button>
+                  <button onclick="logHistory('Dismissed AI test case suggestion for R-2', 'info'); state.aiTestsPageSuggestion=false; render();" class="px-3.5 py-1.5 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A] text-[11px] font-bold transition-colors">Dismiss</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${getActiveRequirements().flatMap(req => req.testCases.map(tc => {
+              const badge = statusBadgeClasses(getTestCaseStatus(tc));
+              return `
+                <div class="picnic-card rounded-3xl p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-extrabold text-[#4A5A44]">${tc.id} · ${req.id}</span>
+                      <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full ${badge.bg} ${badge.text}">${badge.label}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-[#1E291A] mb-3">${tc.title}</h3>
+                    <ul class="space-y-2 text-xs text-[#1E291A] mb-4">
+                      ${tc.steps.map(s => `
+                        <li class="flex items-center justify-between gap-2 bg-[#FCE4EE]/55 px-3 py-2 rounded-xl border border-[#F6AFC6]/45">
+                          <span class="truncate">${s.text}</span>
+                          <span class="text-[10px] font-extrabold uppercase shrink-0 ${s.result==='pass'?'text-[#56AA3E]':s.result==='fail'?'text-[#FF76A4]':'text-[#4A5A44]'}">${s.result}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                  <div class="pt-3 border-t border-[#F6AFC6]/45 flex items-center justify-between gap-2">
+                    <button onclick="copyTestCase('${tc.id}')" class="px-3 py-1.5 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6] text-xs font-bold text-[#1E291A] transition-colors">
+                      Copy
+                    </button>
+                    <button onclick="openDrawer('${req.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-xs font-bold transition-colors">
+                      Check
+                    </button>
+                  </div>
+                </div>
+              `;
+            })).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function copyTestCase(tcId) {
+      let textToCopy = tcId;
+      state.requirements.forEach(r => r.testCases.forEach(tc => {
+        if (tc.id === tcId) {
+          textToCopy = `${tc.id}: ${tc.title}\n` + tc.steps.map(s => `- ${s.text}`).join('\n');
+        }
+      }));
+      const temp = document.createElement('textarea');
+      temp.value = textToCopy;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      logHistory(`Copied ${tcId} steps to clipboard`, 'info');
+      showToast(`Copied ${tcId}`, '#9BD266');
+    }
+
+    // ---------------------------------------------------------
+    // 6. History View (Live Chronological Timestamped Log + Undo Soft Delete)
+    // ---------------------------------------------------------
+    function renderHistory() {
+      const canUndo = canUndoDeletions();
+      return `
+        <div class="space-y-5 fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-[#1E291A] tracking-tight">History</h1>
+              <p class="text-xs text-[#4A5A44]">Live chronological log of actions across ReqFlow</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-[#F6AFC6] text-xs font-bold text-[#1E291A]">
+              ${state.history.length} entr${state.history.length === 1 ? 'y' : 'ies'}
+            </span>
+          </div>
+
+          <div class="picnic-card rounded-3xl p-5 sm:p-6">
+            ${state.history.length === 0 ? `
+              <div class="text-center text-xs text-[#4A5A44] py-10">No actions recorded yet.</div>
+            ` : `
+              <div class="divide-y divide-[#F6AFC6]/40">
+                ${state.history.map(item => {
+                  const dotColor = item.category === 'pass'
+                    ? 'bg-[#56AA3E]'
+                    : item.category === 'fail'
+                      ? 'bg-[#FF76A4]'
+                      : 'bg-[#9BD266]';
+
+                  let undoControl = '';
+                  if (item.undoReqId) {
+                    if (item.undone) {
+                      undoControl = `
+                        <span class="shrink-0 text-[11px] font-bold px-3 py-1 rounded-full bg-[#9BD266]/25 text-[#56AA3E]">
+                          Restored
+                        </span>
+                      `;
+                    } else if (canUndo) {
+                      undoControl = `
+                        <button
+                          onclick="undoDeleteRequirement('${item.id}', '${item.undoReqId}')"
+                          class="shrink-0 px-3 py-1 rounded-full bg-[#56AA3E] hover:bg-[#469131] text-white text-[11px] font-bold transition-colors">
+                          Undo
+                        </button>
+                      `;
+                    } else {
+                      undoControl = `
+                        <button
+                          onclick="showToast('Only Managers can undo deletions.', '#FF76A4')"
+                          title="Only Managers can undo deletions."
+                          class="shrink-0 px-3 py-1 rounded-full bg-[#FCE4EE]/70 border border-[#F6AFC6] text-[#4A5A44] text-[11px] font-bold opacity-60 cursor-not-allowed inline-flex items-center gap-1">
+                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                          Undo
+                        </button>
+                      `;
+                    }
+                  }
+
+                  return `
+                    <div class="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+                      <div class="flex items-start gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-semibold text-[#1E291A] leading-snug">${item.action}</div>
+                          <div class="text-[11px] font-bold text-[#4A5A44] mt-0.5">${item.role}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        ${undoControl}
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FCE4EE] text-[#1E291A] tabular-nums">
+                          ${item.time}
+                        </span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // Selected Requirement Slide-Over Drawer
+    // ---------------------------------------------------------
+    function openDrawer(reqId) {
+      state.selectedReqId = reqId;
+      state.confirmDeleteReqId = null;
+      renderDrawer();
+      document.getElementById('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('drawer-panel').classList.add('translate-x-full');
+      state.selectedReqId = null;
+      state.confirmDeleteReqId = null;
+    }
+
+    function requestDeleteRequirement(reqId) {
+      if (!canDeleteRequirements()) {
+        showToast('Only Manager & BA can delete requirements', '#FF76A4');
+        return;
+      }
+      if (state.selectedReqId !== reqId) {
+        openDrawer(reqId);
+      }
+      state.confirmDeleteReqId = reqId;
+      renderDrawer();
+    }
+
+    function cancelDeleteRequirement() {
+      state.confirmDeleteReqId = null;
+      renderDrawer();
+    }
+
+    function confirmDeleteRequirement(reqId) {
+      if (!canDeleteRequirements()) {
+        showToast('Only Manager & BA can delete requirements', '#FF76A4');
+        return;
+      }
+      const req = state.requirements.find(r => r.id === reqId);
+      if (!req || req.deleted) return;
+      req.deleted = true;
+      req.deletedAt = new Date().toISOString();
+      logHistory(`Requirement ${req.id} deleted`, 'fail', {
+        undoReqId: req.id,
+        undone: false,
+      });
+      closeDrawer();
+      render();
+      showToast(`Deleted ${req.id} (undo available in History)`, '#FF76A4');
+    }
+
+    function undoDeleteRequirement(historyId, reqId) {
+      if (!canUndoDeletions()) {
+        showToast('Only Managers can undo deletions.', '#FF76A4');
+        return;
+      }
+      const req = state.requirements.find(r => r.id === reqId);
+      if (!req) return;
+      req.deleted = false;
+      req.deletedAt = null;
+      const entry = state.history.find(h => h.id === historyId);
+      if (entry) entry.undone = true;
+      logHistory(`Requirement ${req.id} restored`, 'pass');
+      render();
+      showToast(`Restored ${req.id} with all linked tests`, '#9BD266');
+    }
+
+    function renderDrawer() {
+      const req = state.requirements.find(r => r.id === state.selectedReqId);
+      if (!req) return;
+      const epic = getEpicById(req.epicId);
+      const badge = statusBadgeClasses(getRequirementStatus(req));
+      const canRun = canRunTests();
+      const canUpload = canUploadEvidence();
+      const canDel = canDeleteRequirements();
+
+      document.getElementById('drawer-req-id').textContent = req.id;
+      document.getElementById('drawer-epic-pill').textContent = epic.title;
+      document.getElementById('drawer-status-pill').textContent = badge.label;
+      document.getElementById('drawer-status-pill').className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badge.bg} ${badge.text}`;
+      document.getElementById('drawer-title').textContent = req.title;
+
+      // Render Delete Requirement button (or inline confirm) in drawer footer
+      const deleteSlot = document.getElementById('drawer-delete-slot');
+      if (deleteSlot) {
+        if (!canDel) {
+          deleteSlot.innerHTML = `
+            <button
+              onclick="showToast('Only Manager & BA can delete requirements', '#FF76A4')"
+              title="Only Manager & BA can delete requirements"
+              class="px-3.5 py-2 rounded-xl bg-[#FCE4EE]/75 border border-[#F6AFC6] text-[#4A5A44] text-xs font-bold opacity-65 cursor-not-allowed inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              Delete Requirement
+            </button>
+          `;
+        } else if (state.confirmDeleteReqId === req.id) {
+          deleteSlot.innerHTML = `
+            <span class="text-xs font-bold text-[#1E291A]">Delete ${req.id}?</span>
+            <button onclick="confirmDeleteRequirement('${req.id}')" class="px-3 py-1.5 rounded-xl bg-[#FF76A4] hover:bg-[#e8628f] text-white text-xs font-bold transition-colors">
+              Confirm
+            </button>
+            <button onclick="cancelDeleteRequirement()" class="px-3 py-1.5 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A] text-xs font-bold transition-colors">
+              Cancel
+            </button>
+          `;
+        } else {
+          deleteSlot.innerHTML = `
+            <button
+              onclick="requestDeleteRequirement('${req.id}')"
+              class="px-3.5 py-2 rounded-xl bg-[#FCE4EE] hover:bg-[#FF76A4]/30 border border-[#FF76A4]/60 text-[#1E291A] text-xs font-bold transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              Delete Requirement
+            </button>
+          `;
+        }
+      }
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <!-- Test Cases Section (No role reminders, NO numbered steps) -->
+        <section class="space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E291A]">Test Cases</h3>
+          ${req.testCases.map(tc => {
+            const tcBadge = statusBadgeClasses(getTestCaseStatus(tc));
+            return `
+              <div class="picnic-card rounded-2xl p-4">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="font-bold text-sm text-[#1E291A]">
+                    <span class="text-[#4A5A44] mr-1.5">${tc.id}</span>${tc.title}
+                  </div>
+                  <span class="shrink-0 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full ${tcBadge.bg} ${tcBadge.text}">${tcBadge.label}</span>
+                </div>
+                <div class="space-y-2">
+                  ${tc.steps.map(s => `
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-3 rounded-xl bg-[#FCE4EE]/55 border border-[#F6AFC6]/55">
+                      <span class="text-xs font-medium text-[#1E291A] leading-snug">${s.text}</span>
+                      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                        <button onclick="setStepResult('${req.id}', '${tc.id}', '${s.id}', 'pass')"
+                          title="${canRun ? 'Mark step as Pass' : 'Only QA can update test step results'}"
+                          class="step-btn px-3 py-1 rounded-lg text-[11px] font-bold border ${!canRun ? 'opacity-55 cursor-not-allowed' : ''} ${s.result === 'pass'
+                            ? 'bg-[#56AA3E] border-[#56AA3E] text-white'
+                            : 'bg-white border-[#F6AFC6] text-[#1E291A] hover:border-[#56AA3E]'}">
+                          Pass
+                        </button>
+                        <button onclick="setStepResult('${req.id}', '${tc.id}', '${s.id}', 'fail')"
+                          title="${canRun ? 'Mark step as Fail' : 'Only QA can update test step results'}"
+                          class="step-btn px-3 py-1 rounded-lg text-[11px] font-bold border ${!canRun ? 'opacity-55 cursor-not-allowed' : ''} ${s.result === 'fail'
+                            ? 'bg-[#FF76A4] border-[#FF76A4] text-white'
+                            : 'bg-white border-[#F6AFC6] text-[#1E291A] hover:border-[#FF76A4]'}">
+                          Fail
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- Evidence Section (No file type names, maximum size of XMB) -->
+        <section class="picnic-card rounded-2xl p-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E291A] mb-3">Evidence</h3>
+          <label
+            title="${canUpload ? 'Attach evidence proof' : 'Only QA can upload evidence'}"
+            class="block rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${canUpload ? 'cursor-pointer border-[#FF76A4] bg-[#FCE4EE]/60 hover:bg-[#FCE4EE]' : 'cursor-not-allowed border-[#F6AFC6] bg-[#FCE4EE]/35 opacity-60'}">
+            <input type="file" class="hidden" ${canUpload ? '' : 'disabled'} onchange="handleMockUpload(event, '${req.id}')" />
+            <div class="text-xs font-bold text-[#1E291A] mb-1">Drop screenshot or click to attach proof</div>
+            <div class="text-[11px] font-medium text-[#4A5A44]">maximum size of XMB</div>
+          </label>
+          ${req.proofs.length > 0 ? `
+            <div class="mt-3 space-y-2">
+              ${req.proofs.map(p => `
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#FCE4EE]/55 border border-[#F6AFC6]/45 text-xs">
+                  <span class="font-semibold text-[#1E291A] truncate">${p.name}</span>
+                  <span class="text-[11px] font-medium text-[#4A5A44] shrink-0 ml-2">${p.size}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- AI Test Case Suggestion Section -->
+        <section class="ai-support-card rounded-2xl p-4">
+          <p class="text-xs font-semibold text-[#1E291A] leading-relaxed mb-3">
+            Do you need help with test cases? AI can come up with test cases, it is up to you to accept or dismiss
+          </p>
+          <button onclick="state.aiDrawerSuggestionFor='${req.id}'; renderDrawer();" class="px-4 py-2 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-xs font-bold transition-colors">
+            Suggest Test Case
+          </button>
+          ${state.aiDrawerSuggestionFor === req.id ? `
+            <div class="mt-3 bg-white border border-[#FF76A4] rounded-2xl p-3.5 fade-up">
+              <div class="text-xs font-extrabold text-[#1E291A] mb-1">AI Draft: Handle temporary service interruption</div>
+              <p class="text-xs text-[#4A5A44] mb-3">Simulate a brief timeout during <em>${req.title}</em> and verify a clear retry option is shown.</p>
+              <div class="flex items-center gap-2">
+                <button onclick="addSuggestedTestCase('${req.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-[11px] font-bold transition-colors">Accept</button>
+                <button onclick="logHistory('Dismissed AI test case suggestion for ${req.id}', 'info'); state.aiDrawerSuggestionFor=null; renderDrawer();" class="px-3.5 py-1.5 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A] text-[11px] font-bold transition-colors">Dismiss</button>
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function setStepResult(reqId, tcId, stepId, result) {
+      if (!canRunTests()) {
+        showToast('Only QA can update test step results', '#FF76A4');
+        return;
+      }
+      const req = state.requirements.find(r => r.id === reqId);
+      const tc = req.testCases.find(t => t.id === tcId);
+      const step = tc.steps.find(s => s.id === stepId);
+      const prev = getRequirementStatus(req);
+      step.result = result;
+      const next = getRequirementStatus(req);
+
+      logHistory(
+        `Marked step in ${tcId} (${reqId}) as ${result === 'pass' ? 'Pass' : 'Fail'}`,
+        result === 'pass' ? 'pass' : 'fail'
+      );
+
+      renderDrawer();
+      render();
+
+      if (prev !== next) {
+        showToast(`${req.id} → ${statusBadgeClasses(next).label}`, next === 'verified' ? '#9BD266' : '#FF76A4');
+      }
+    }
+
+    function handleMockUpload(e, reqId) {
+      if (!canUploadEvidence()) {
+        showToast('Only QA can upload evidence', '#FF76A4');
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const req = state.requirements.find(r => r.id === reqId);
+      req.proofs.push({
+        name: file.name,
+        size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+      });
+      logHistory(`Attached evidence "${file.name}" to ${reqId}`, 'info');
+      renderDrawer();
+      showToast(`Attached ${file.name}`, '#9BD266');
+    }
+
+    function addSuggestedTestCase(reqId) {
+      const req = state.requirements.find(r => r.id === reqId);
+      const nextNum = state.requirements.reduce((max, r) => {
+        r.testCases.forEach(tc => {
+          const n = parseInt(tc.id.replace('TC-', ''), 10);
+          if (!isNaN(n) && n > max) max = n;
+        });
+        return max;
+      }, 0) + 1;
+      const newId = `TC-${nextNum}`;
+      req.testCases.push({
+        id: newId,
+        title: 'Handle temporary service interruption',
+        steps: [
+          { id: 's1', text: 'Simulate a brief timeout during the action.', result: 'untested' },
+          { id: 's2', text: 'Confirm a clear retry option is displayed.', result: 'untested' },
+        ],
+      });
+      logHistory(`Accepted AI test case draft ${newId} for ${reqId}`, 'pass');
+      state.aiDrawerSuggestionFor = null;
+      if (state.selectedReqId === reqId) renderDrawer();
+      render();
+      showToast(`Added ${newId} to ${req.id}`, '#9BD266');
+    }
+
+    // ---------------------------------------------------------
+    // AI Support Toggle Helpers
+    // ---------------------------------------------------------
+    function toggleAiSupport() {
+      state.aiSupportEnabled = !state.aiSupportEnabled;
+      if (!state.aiSupportEnabled) state.aiSummaryAccepted = false;
+      logHistory(`${state.aiSupportEnabled ? 'Enabled' : 'Disabled'} AI Support for Sprint 4`, 'info');
+      render();
+    }
+    function acceptAiSummary() {
+      state.aiSummaryAccepted = true;
+      logHistory('Accepted AI sprint summary draft for Sprint 4', 'pass');
+      render();
+      showToast('Summary draft accepted', '#9BD266');
+    }
+    function dismissAiSummary() {
+      state.aiSupportEnabled = false;
+      state.aiSummaryAccepted = false;
+      logHistory('Dismissed AI sprint summary draft', 'info');
+      render();
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      setRole('QA', false);
+      switchTab('overview');
+    });
+  </script>
+</body>
+</html>
