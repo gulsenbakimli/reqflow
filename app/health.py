@@ -6,6 +6,7 @@ health_bp = Blueprint("health", __name__)
 
 
 @health_bp.route("/health/live", methods=["GET"])
+@health_bp.rpute("/health/live", methods["GET"])
 def live():
     return jsonify({"status": "alive"}), 200
 
