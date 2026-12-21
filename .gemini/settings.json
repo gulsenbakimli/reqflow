@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "vibehub": {
+      "httpUrl": "https://vibehub-okan-university.atptech.services/_mcp/",
+      "headers": {
+        "Authorization": "Bearer vhaat_c9f5b9a475320a6337139bf0f9a3e24f7b710b8518f519d356e600f376189fec"
+      }
+    }
+  }
+}
