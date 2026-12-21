@@ -2,10 +2,12 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-# 1. Install dependencies first for Docker layer caching
+# 1. Install dependencies first
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir --upgrade --force-reinstall "setuptools>=83.0.0"
+    && pip install --no-cache-dir --upgrade pip "setuptools>=83.0.0" \
+    && rm -rf /usr/local/lib/python*/site-packages/setuptools-70.3.0* \
+    && find / -name "*setuptools-70.3.0*" -exec rm -rf {} + 2>/dev/null || true
 
 # 2. Copy application code
 COPY . .
