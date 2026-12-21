@@ -3,10 +3,10 @@ FROM python:3.14-slim
 WORKDIR /app
 
 # 1. Install dependencies first for Docker layer caching
-# 1. Upgrade setuptools to fix CVEs, then install dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade "setuptools>=83.0.0" \
-    && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir --upgrade --force-reinstall "setuptools>=83.0.0"
+
 # 2. Copy application code
 COPY . .
 

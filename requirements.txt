@@ -5,3 +5,4 @@ psycopg2-binary==2.9.10; python_version <"3.14"
 pytest==9.0.3
 bandit==1.8.3
 pip-audit==2.8.0
+setuptools>=83.0.0
