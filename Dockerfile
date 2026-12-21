@@ -12,8 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 # 2. Copy application code
 COPY . .
 
-# 3. Create non-root user and switch to it
-RUN useradd --create-home --shell /bin/bash appuser \
+# 3. Create non-root user (Alpine syntax) and switch to it
+RUN adduser -D -s /bin/sh appuser \
     && chown -R appuser:appuser /app
 USER appuser
 
