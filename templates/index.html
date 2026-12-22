@@ -342,6 +342,7 @@
       aiSummaryAccepted: false,
       aiDrawerSuggestionFor: null,
       aiTestsPageSuggestion: false,
+      creatingEpic: false,
       reqFilterStatus: 'All',
       reqSearch: '',
       history: [
@@ -824,12 +825,38 @@
               <p class="text-xs text-[#4A5A44]">Project: <strong class="text-[#1E291A]">ShopWave Web</strong></p>
             </div>
             <button
-              onclick="${allowed ? "logHistory('Opened Create Epic form', 'info'); showToast('Create Epic form ready for backend hookup', '#9BD266')" : "showToast('Only Manager can create epics', '#FF76A4')"}"
+              onclick="${allowed ? "state.creatingEpic = !state.creatingEpic; render();" : "showToast('Only Manager can create epics', '#FF76A4')"}"
               title="${allowed ? 'Create a new epic' : 'Only Manager can create epics'}"
               class="px-4 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-1.5 ${allowed ? 'bg-[#56AA3E] hover:bg-[#469131] text-white' : 'bg-[#FCE4EE] text-[#4A5A44] border border-[#F6AFC6] opacity-70 cursor-not-allowed'}">
               ${allowed ? '+ Create Epic' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Create Epic'}
             </button>
           </div>
+          ${state.creatingEpic && allowed ? `
+            <div class="picnic-card rounded-3xl p-5 flex flex-wrap items-end gap-3 fade-up">
+              <div class="flex-1 min-w-[200px]">
+                <label class="block text-[11px] font-bold text-[#4A5A44] mb-1">Epic Title</label>
+                <input id="new-epic-title" type="text" placeholder="e.g., User Notifications"
+                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#F6AFC6] text-xs font-medium text-[#1E291A] outline-none focus:border-[#56AA3E]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A5A44] mb-1">Priority</label>
+                <select id="new-epic-priority"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-[#F6AFC6] text-xs font-bold text-[#1E291A] outline-none focus:border-[#56AA3E]">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="submitNewEpic()" class="px-4 py-2 rounded-xl bg-[#56AA3E] hover:bg-[#469131] text-white text-xs font-bold transition-colors">
+                  Save
+                </button>
+                <button onclick="state.creatingEpic = false; render();" class="px-4 py-2 rounded-xl bg-[#FCE4EE] hover:bg-[#F6AFC6] text-[#1E291A] text-xs font-bold transition-colors">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ` : ''}
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${state.epics.map(epic => {
@@ -878,6 +905,47 @@
       logHistory(`${epic.archived ? 'Archived' : 'Restored'} epic ${epic.id}`, 'info');
       render();
       showToast(`${epic.id} ${epic.archived ? 'archived' : 'restored'}`, '#9BD266');
+    }
+    async function submitNewEpic() {
+      const titleInput = document.getElementById('new-epic-title');
+      const priorityInput = document.getElementById('new-epic-priority');
+      const title = (titleInput?.value || '').trim();
+      const priority = priorityInput?.value || 'medium';
+
+      if (!title) {
+        showToast('Please enter an epic title', '#FF76A4');
+        return;
+      }
+
+      const res = await fetch('/api/epics', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Role': state.role.toLowerCase(),
+        },
+        body: JSON.stringify({ title, priority }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || 'Failed to create epic', '#FF76A4');
+        return;
+      }
+
+      const epic = await res.json();
+      const capPriority = epic.priority.charAt(0).toUpperCase() + epic.priority.slice(1);
+      state.epics.push({
+        id: `EP-${epic.id}`,
+        project: 'ShopWave Web',
+        title: epic.title,
+        priority: capPriority,
+        archived: false,
+        color: capPriority === 'High' ? '#FF76A4' : capPriority === 'Medium' ? '#9BD266' : '#56AA3E',
+      });
+      state.creatingEpic = false;
+      logHistory(`Created epic '${epic.title}'`, 'pass');
+      render();
+      showToast(`Created ${epic.title}`, '#9BD266');
     }
 
     // ---------------------------------------------------------
