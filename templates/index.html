@@ -344,6 +344,7 @@
       aiTestsPageSuggestion: false,
       creatingProject: false,
       creatingEpic: false,
+      expandedEpicId: null, 
       creatingReq: false, 
       selectedProject: 'P-1',
       reqFilterStatus: 'All',
@@ -911,7 +912,8 @@
                 No epics in <strong>${activeProject?.name || 'this project'}</strong> yet. Click <strong>+ Create Epic</strong> to add one.
               </div>
             ` : visibleEpics.map(epic => {
-              const linked = getActiveRequirements().filter(r => r.epicId === epic.id).length;
+              const linkedReqs = getActiveRequirements().filter(r => r.epicId === epic.id);
+              const isExpanded = state.expandedEpicId === epic.id;
               return `
                 <div class="picnic-card rounded-3xl p-5 flex flex-col justify-between ${epic.archived ? 'opacity-65' : ''}">
                   <div>
@@ -926,9 +928,40 @@
                       </div>
                     </div>
                     <h3 class="text-lg font-bold text-[#1E291A] mb-1">${epic.title}</h3>
-                    <p class="text-xs text-[#4A5A44]">${linked} linked requirement${linked === 1 ? '' : 's'}</p>
+                    <p class="text-xs text-[#4A5A44]">${linkedReqs.length} linked requirement${linkedReqs.length === 1 ? '' : 's'}</p>
+
+                    ${isExpanded ? `
+                      <div class="mt-3 pt-3 border-t border-[#F6AFC6]/45 space-y-2 fade-up">
+                        ${linkedReqs.length === 0 ? `
+                          <div class="text-xs text-[#4A5A44] py-2">No requirements linked to this epic yet.</div>
+                        ` : linkedReqs.map(req => {
+                          const badge = statusBadgeClasses(getRequirementStatus(req));
+                          return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FCE4EE]/55 border border-[#F6AFC6]/45">
+                              <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                  <span class="text-[11px] font-extrabold text-[#4A5A44]">${req.id}</span>
+                                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.bg} ${badge.text}">${badge.label}</span>
+                                </div>
+                                <div class="text-xs font-bold text-[#1E291A] truncate">${req.title}</div>
+                              </div>
+                              <button
+                                onclick="openDrawer('${req.id}')"
+                                class="shrink-0 px-3 py-1 rounded-lg bg-[#56AA3E] hover:bg-[#469131] text-white text-[11px] font-bold transition-colors">
+                                Check →
+                              </button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
                   </div>
-                  <div class="mt-4 pt-3 border-t border-[#F6AFC6]/45 flex items-center justify-end">
+                  <div class="mt-4 pt-3 border-t border-[#F6AFC6]/45 flex items-center justify-between gap-2">
+                    <button
+                      onclick="state.expandedEpicId = ${isExpanded ? 'null' : `'${epic.id}'`}; render();"
+                      class="px-3.5 py-1.5 rounded-xl bg-[#9BD266]/35 hover:bg-[#56AA3E] text-[#1E291A] hover:text-white text-xs font-bold transition-colors">
+                      ${isExpanded ? 'Hide Requirements' : 'View Requirements'}
+                    </button>
                     <button
                       onclick="toggleArchiveEpic('${epic.id}')"
                       title="${allowed ? (epic.archived ? 'Restore epic' : 'Archive epic') : 'Only Manager can archive or restore epics'}"
