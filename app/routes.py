@@ -1,4 +1,5 @@
 import os
+import random
 from datetime import datetime, timezone
 from flask import Blueprint, jsonify, request, render_template, Response, current_app
 from werkzeug.utils import secure_filename
@@ -482,14 +483,44 @@ def ai_sprint_summary():
 @api_bp.route("/api/ai/suggest-test-case", methods=["POST"])
 def ai_suggest_test_case():
     data = request.get_json() or {}
-    title = data.get("requirement_title", "this requirement")
-    return jsonify(
+    title = (data.get("requirement_title") or "this requirement").strip()
+    existing = [t.lower() for t in data.get("existing_titles", [])]
+
+    templates = [
         {
-            "title": f"Verify behavior for {title}",
+            "title": f"Validate happy path for {title}",
             "steps": [
-                "Open the relevant screen with valid test data",
-                "Perform the main user action",
-                "Confirm the expected state and live status update",
+                f"Open the screen related to '{title}' with valid inputs",
+                "Submit the primary action and wait for confirmation",
+                "Refresh the page and verify the saved state persists",
             ],
-        }
-    )
+        },
+        {
+            "title": f"Reject invalid or empty input in {title}",
+            "steps": [
+                f"Navigate to '{title}' and leave required fields blank or invalid",
+                "Attempt to submit the action",
+                "Confirm a clear inline validation message appears without crashing",
+            ],
+        },
+        {
+            "title": f"Handle timeout and retry for {title}",
+            "steps": [
+                f"Simulate a slow or interrupted connection during '{title}'",
+                "Confirm the UI handles the failure gracefully without duplicate records",
+                "Retry the action and verify it succeeds cleanly",
+            ],
+        },
+        {
+            "title": f"Verify role permissions for {title}",
+            "steps": [
+                f"Switch to an unauthorized role and open '{title}'",
+                "Confirm restricted controls are disabled or blocked with a 403 warning",
+                "Switch back to an authorized role and verify normal access",
+            ],
+        },
+    ]
+
+    unused = [t for t in templates if t["title"].lower() not in existing]
+    choice = random.choice(unused if unused else templates)
+    return jsonify(choice)
