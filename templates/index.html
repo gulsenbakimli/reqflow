@@ -855,7 +855,7 @@
                 ${allowed ? '+ Create Epic' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Create Epic'}
               </button>
             </div>
-          </div>
+          
 
           ${state.creatingProject && allowed ? `
             <div class="picnic-card rounded-3xl p-5 flex flex-wrap items-end gap-3 fade-up">
@@ -1142,15 +1142,13 @@
                 value="${state.reqSearch}"
                 oninput="state.reqSearch=this.value; render();"
                 class="px-3.5 py-2 rounded-full bg-white border border-[#F6AFC6] text-xs font-medium text-[#1E291A] placeholder:text-[#4A5A44] outline-none focus:border-[#56AA3E]" />
-              <select
+          <select
                 onchange="state.reqFilterStatus=this.value; render();"
                 class="px-3.5 py-2 rounded-full bg-white border border-[#F6AFC6] text-xs font-bold text-[#1E291A] outline-none focus:border-[#56AA3E]">
                 <option value="All" ${state.reqFilterStatus==='All'?'selected':''}>All Statuses</option>
                 <option value="verified" ${state.reqFilterStatus==='verified'?'selected':''}>Verified</option>
                 <option value="failed" ${state.reqFilterStatus==='failed'?'selected':''}>Failed</option>
                 <option value="waiting" ${state.reqFilterStatus==='waiting'?'selected':''}>Waiting for tests</option>
-              </select>
-        <option value="waiting" ${state.reqFilterStatus==='waiting'?'selected':''}>Waiting for tests</option>
               </select>
               <button
                 onclick="${canEdit ? "state.creatingReq = !state.creatingReq; render();" : "showToast('Only Manager & BA can create requirements', '#FF76A4')"}"
@@ -1161,7 +1159,7 @@
           </div>
 
               
-            </div>
+            
           </div>
           ${state.creatingReq && canEdit ? `
             <div class="picnic-card rounded-3xl p-5 flex flex-wrap items-end gap-3 fade-up">
@@ -1912,3 +1910,6 @@ async function loadDataFromServer() {
       switchTab('overview');
       await loadDataFromServer();
     });
+    </script>
+</body>
+</html>
