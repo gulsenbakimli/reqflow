@@ -825,8 +825,8 @@
       const allowed = canManageEpics();
       const activeProject = state.projects.find(p => p.id === state.selectedProjectId) || state.projects[0];
       const visibleEpics = activeProject
-        ? state.epics.filter(e => !e.projectId || e.projectId === activeProject.id || e.project === activeProject.name)
-        : state.epics;
+        ? state.epics.filter(e => e.projectId === activeProject.id)
+        : [];
 
       return `
         <div class="space-y-5 fade-up">
@@ -1022,6 +1022,12 @@
       const capPriority = epic.priority.charAt(0).toUpperCase() + epic.priority.slice(1);
       const projObj = state.projects.find(p => p.dbId === epic.project_id || p.id === `P-${epic.project_id}`) || selectedProj;
       state.epics.push({
+        epics: [
+        { id: 'EP-1', projectId: 'P-1', project: 'ShopWave Web', title: 'Authentication & Access', priority: 'High', archived: false, color: '#56AA3E' },
+        { id: 'EP-2', projectId: 'P-1', project: 'ShopWave Web', title: 'Checkout & Payments', priority: 'High', archived: false, color: '#FF76A4' },
+        { id: 'EP-3', projectId: 'P-1', project: 'ShopWave Web', title: 'Order Notifications', priority: 'Medium', archived: false, color: '#9BD266' },
+        { id: 'EP-4', projectId: 'P-1', project: 'ShopWave Web', title: 'Legacy Coupon Engine', priority: 'Low', archived: true, color: '#F6AFC6' },
+      ],
         id: `EP-${epic.id}`,
         projectId: projObj ? projObj.id : projectVal,
         project: projObj ? projObj.name : 'Default Project',
