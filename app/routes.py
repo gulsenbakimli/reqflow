@@ -87,6 +87,48 @@ def index():
 
 
 # --- Projects & Epics ---
+@api_bp.route("/api/projects", methods=["GET"])
+def list_projects():
+    projects = Project.query.order_by(Project.id.asc()).all()
+    return jsonify(
+        [
+            {
+                "id": p.id,
+                "name": p.name,
+                "description": p.description,
+                "archived": p.archived,
+            }
+            for p in projects
+        ]
+    )
+
+
+@api_bp.route("/api/projects", methods=["POST"])
+def create_project():
+    role = get_role()
+    if role != "manager":
+        return jsonify({"error": "Only Managers can create projects."}), 403
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "Project name is required."}), 400
+    project = Project(
+        name=name,
+        description=(data.get("description") or "").strip(),
+    )
+    db.session.add(project)
+    log_action(f"Project '{project.name}' created", role)
+    db.session.commit()
+    return jsonify(
+        {
+            "id": project.id,
+            "name": project.name,
+            "description": project.description,
+            "archived": project.archived,
+        }
+    ), 201
+
+
 @api_bp.route("/api/epics", methods=["GET"])
 def list_epics():
     epics = Epic.query.all()
