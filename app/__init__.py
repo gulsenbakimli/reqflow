@@ -34,10 +34,6 @@ def create_app(test_config=None):
     app.register_blueprint(api_bp)
 
     with app.app_context():
-        db_url = os.environ.get("DATABASE_URL", "sqlite:///reqflow.db")
-    if db_url.startswith("postgres://"):
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
-    app.config["SQLALCHEMY_DATABASE_URI"] = db_url
-    db.create_all()
+        db.create_all()
 
     return app
