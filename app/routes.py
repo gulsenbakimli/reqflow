@@ -110,7 +110,10 @@ def create_epic():
     if role != "manager":
         return jsonify({"error": "Only Managers can create epics."}), 403
     data = request.get_json() or {}
-    project = Project.query.first()
+    project_id = data.get("project_id")
+    project = (
+        db.session.get(Project, project_id) if project_id else Project.query.first()
+    )
     if not project:
         project = Project(name="Default Project")
         db.session.add(project)
@@ -121,11 +124,46 @@ def create_epic():
         priority=data.get("priority", "medium"),
     )
     db.session.add(epic)
-    log_action(f"Epic '{epic.title}' created", role)
+    log_action(f"Epic '{epic.title}' created under '{project.name}'", role)
     db.session.commit()
-    return jsonify({"id": epic.id, "title": epic.title, "priority": epic.priority}), 201
+    return jsonify(
+        {
+            "id": epic.id,
+            "project_id": epic.project_id,
+            "title": epic.title,
+            "priority": epic.priority,
+            "archived": epic.archived,
+        }
+    ), 201
 
 
+@api_bp.route("/api/epics/<int:epic_id>", methods=["PATCH"])
+def update_epic(epic_id):
+    role = get_role()
+    if role != "manager":
+        return jsonify({"error": "Only Managers can edit epics."}), 403
+    epic = db.session.get(Epic, epic_id)
+    if not epic:
+        return jsonify({"error": "Epic not found."}), 404
+    data = request.get_json() or {}
+    if "title" in data and data["title"].strip():
+        epic.title = data["title"].strip()
+    if "priority" in data:
+        epic.priority = data["priority"]
+    if "project_id" in data and data["project_id"]:
+        epic.project_id = data["project_id"]
+    log_action(f"Epic '{epic.title}' updated", role)
+    db.session.commit()
+    return jsonify(
+        {
+            "id": epic.id,
+            "project_id": epic.project_id,
+            "title": epic.title,
+            "priority": epic.priority,
+            "archived": epic.archived,
+        }
+    )
+    
 @api_bp.route("/api/epics/<int:epic_id>/archive", methods=["PATCH"])
 def archive_epic(epic_id):
     role = get_role()
@@ -174,6 +212,28 @@ def create_requirement():
     db.session.commit()
     return jsonify(serialize_requirement(req)), 201
 
+@api_bp.route("/api/requirements/<int:req_id>", methods=["PATCH"])
+def update_requirement(req_id):
+    role = get_role()
+    if role not in {"manager", "ba"}:
+        return jsonify({"error": "Only Managers and BAs can edit requirements."}), 403
+    req = db.session.get(Requirement, req_id)
+    if not req or req.deleted_at is not None:
+        return jsonify({"error": "Requirement not found."}), 404
+    data = request.get_json() or {}
+    if "title" in data and data["title"].strip():
+        req.title = data["title"].strip()
+    if "description" in data:
+        req.description = data["description"]
+    if "priority" in data:
+        req.priority = data["priority"]
+    if "epic_id" in data:
+        req.epic_id = data["epic_id"]
+    if "sprint_id" in data:
+        req.sprint_id = data["sprint_id"]
+    log_action(f"Requirement {req.code} updated", role, requirement_id=req.id)
+    db.session.commit()
+    return jsonify(serialize_requirement(req))
 
 @api_bp.route("/api/requirements/<int:req_id>", methods=["DELETE"])
 def delete_requirement(req_id):
