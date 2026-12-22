@@ -1591,6 +1591,22 @@
 
       const body = document.getElementById('drawer-body');
       body.innerHTML = `
+      <!-- Linked Epic Selector -->
+        <section class="picnic-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E291A]">Linked Epic</h3>
+            <p class="text-[11px] text-[#4A5A44]">Choose which epic contains ${req.id}</p>
+          </div>
+          <select
+            onchange="linkRequirementToEpic('${req.id}', this.value)"
+            ${canEditRequirements() ? '' : 'disabled'}
+            class="px-3.5 py-2 rounded-xl bg-white border border-[#F6AFC6] text-xs font-bold text-[#1E291A] outline-none focus:border-[#56AA3E] ${canEditRequirements() ? '' : 'opacity-60 cursor-not-allowed'}">
+            <option value="" ${!req.epicId ? 'selected' : ''}>None (Unlinked)</option>
+            ${state.epics.filter(e => !e.archived).map(e => `
+              <option value="${e.id}" ${req.epicId === e.id ? 'selected' : ''}>${e.id} — ${e.title}</option>
+            `).join('')}
+          </select>
+        </section>
         <!-- Test Cases Section (No role reminders, NO numbered steps) -->
         <section class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E291A]">Test Cases</h3>
@@ -1760,6 +1776,40 @@ async function requestAiSuggestion(reqId) {
       if (state.selectedReqId === reqId) renderDrawer();
       render();
       showToast(`Added ${newId} to ${req.id}`, '#9BD266');
+    }
+
+    async function linkRequirementToEpic(reqId, epicIdVal) {
+      if (!canEditRequirements()) {
+        showToast('Only Manager & BA can link requirements to epics', '#FF76A4');
+        return;
+      }
+      const req = state.requirements.find(r => r.id === reqId);
+      if (!req) return;
+
+      const dbReqId = parseInt(req.id.replace('R-', ''), 10);
+      const dbEpicId = epicIdVal ? parseInt(epicIdVal.replace('EP-', ''), 10) : null;
+
+      const res = await fetch(`/api/requirements/${dbReqId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Role': state.role.toLowerCase(),
+        },
+        body: JSON.stringify({ epic_id: Number.isNaN(dbEpicId) ? null : dbEpicId }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || 'Failed to update epic link', '#FF76A4');
+        return;
+      }
+
+      req.epicId = epicIdVal || null;
+      const epicName = epicIdVal ? (getEpicById(epicIdVal)?.title || epicIdVal) : 'None';
+      logHistory(`Linked ${req.id} to epic '${epicName}'`, 'info');
+      renderDrawer();
+      render();
+      showToast(`${req.id} → ${epicName}`, '#9BD266');
     }
 
     // ---------------------------------------------------------
